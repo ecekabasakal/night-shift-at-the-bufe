@@ -251,7 +251,8 @@ namespace NightShift
 
         private void PressPlayAgain()
         {
-            if (screen != UIScreenId.Ending || handoverChoice || !BeginIntent()) return;
+            // The confirm delay also guards clicks: a fast double click on a note must not land on Play again.
+            if (screen != UIScreenId.Ending || handoverChoice || confirmDelay > 0f || !BeginIntent()) return;
             if (PlayAgainClicked != null) PlayAgainClicked();
         }
 

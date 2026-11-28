@@ -7,7 +7,7 @@ Son teslim: 1 Aralık 2026 13:37 PST (TSİ 2 Aralık 00:37).
 
 | Ajan | Klasör | Durum | Not |
 |---|---|---|---|
-| Orchestrator | `Docs/OFFICE_BOARD.md`, entegrasyon | Devam ediyor | Aşama 5: build + tarayıcı kontrolü yapıldı, push kaldı |
+| Orchestrator | `Docs/OFFICE_BOARD.md`, entegrasyon | Bitti | Aşama 5: build + tarayıcı kontrolü yapıldı, push edildi |
 | 1. Game Designer | `Docs/GDD.md`, `Assets/Game/Resources/Data/` | Bitti | 13 müşteri, 7 kural, 118 metin; öz-kontrol temiz |
 | 2. Tech Lead | `Assets/Game/Scripts/Core/`, `Docs/ARCHITECTURE.md` | Bitti | Core, csc ile stub'lara karşı 0 hata |
 | 3. Gameplay Programmer | `Assets/Game/Scripts/Gameplay/` | Bitti | GameSession + NoticedMeter; 6 senaryo Unity dışında geçti |
@@ -97,5 +97,5 @@ Sonuç (v2, 15 Kasım):
 
 Açık işler (v2):
 - [ ] **Kullanıcı:** Kedi tıslamasını gerçek tarayıcıda dinle (zili maskelememeli); sayfa yenilendikten sonra notun defterde kaldığını dene (başsız testte yalnızca aynı oturumda görüldü).
-- [ ] Bilinen küçük risk: not seçildikten sonra "Work another night" butonu 2. ve 3. not butonlarının yerinde çıkıyor; hızlı çift tıklama onay satırını atlatabilir.
+- [x] Bilinen küçük risk: not seçildikten sonra "Work another night" butonu 2. ve 3. not butonlarının yerinde çıkıyor; hızlı çift tıklama onay satırını atlatabilirdi. Düzeltildi: Play again tıklaması da 1 sn onay beklemesine uyuyor (PlayMode testinde kontrol ediliyor).
 - [ ] Shift görünümünde tıslayan kedi düşük kontrastlı (sakin kediyle aynı düzeyde).

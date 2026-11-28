@@ -107,6 +107,11 @@ namespace NightShift.PlayModeTests
             Assert.That(noteStore.Load(), Is.EqualTo(chosenKey), "the store keeps the key of the chosen note");
             yield return Screenshot("6-handover-done");
 
+            // A fast second click (a double click on the note) must not skip the confirmation line.
+            yield return Click(PlayAgainButton);
+            AssertHandoverDoneIsShown();
+
+            yield return WaitForEndingConfirmDelay();
             yield return Click(PlayAgainButton);
             AssertOnlyTitleIsShown();
             AssertOneOfEach();
@@ -163,6 +168,7 @@ namespace NightShift.PlayModeTests
             AssertNoHandoverIsShown();
             Assert.That(noteStore.Load(), Is.EqualTo(""), "a lost night leaves no note");
 
+            yield return WaitForEndingConfirmDelay();
             yield return Click(PlayAgainButton);
             AssertOnlyTitleIsShown();
 
@@ -293,6 +299,17 @@ namespace NightShift.PlayModeTests
             Assert.That(button != null && button.IsInteractable(), Is.True, "'" + path + "' is not a usable button");
             button.onClick.Invoke();
             yield return null;
+        }
+
+        // Play again ignores clicks for the first second (UIController.EndingConfirmDelay); the UI counts clamped frame time.
+        private static IEnumerator WaitForEndingConfirmDelay()
+        {
+            float elapsed = 0f;
+            while (elapsed < 1.2f)
+            {
+                elapsed += Mathf.Min(Time.deltaTime, 0.1f);
+                yield return null;
+            }
         }
 
         // GameObject.Find only returns objects that are active, which here means "on screen".
