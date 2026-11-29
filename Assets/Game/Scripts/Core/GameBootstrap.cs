@@ -31,6 +31,7 @@ namespace NightShift
 
         // True on a good ending until the player has picked a handover note.
         private bool handoverPending;
+        private readonly System.Collections.Generic.List<string> mistakeLines = new System.Collections.Generic.List<string>();
 
         // Last values sent out by PublishState, to announce only real changes.
         private bool lastShiftActive;
@@ -144,6 +145,7 @@ namespace NightShift
         {
             introNoteShowing = false;
             handoverPending = false;
+            mistakeLines.Clear();
             session.Reset();
             state.Set(GamePhase.Intro);
             PublishState();
@@ -215,10 +217,18 @@ namespace NightShift
         {
             if (state.Phase != GamePhase.Serving || !session.CanDecide(action)) return;
 
+            CustomerData customer = session.CurrentCustomer;
             DecisionResult result = session.Decide(action);
             EventBus.RaiseDecisionMade(result);
             PublishState();
-            ui.ShowFeedback(result.FeedbackKey, result.Correct);
+
+            string explanation = "";
+            if (!result.Correct)
+            {
+                explanation = MistakeExplanations.FeedbackLine(data, customer);
+                mistakeLines.Add(MistakeExplanations.ListLine(data, customer));
+            }
+            ui.ShowFeedback(result.FeedbackKey, result.Correct, explanation);
         }
 
         private void EnterEnding()
@@ -235,7 +245,7 @@ namespace NightShift
             }
             else
             {
-                ui.ShowEnding(session.Ending);
+                ui.ShowEnding(session.Ending, mistakeLines.ToArray());
             }
         }
 

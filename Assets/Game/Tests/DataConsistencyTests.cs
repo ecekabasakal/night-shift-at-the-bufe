@@ -27,13 +27,18 @@ namespace NightShift.Tests
             // v2
             "item.gevrek", "item.boyoz", "item.kumru", "rule.r8_gevrek",
             "handover.option1", "handover.option2", "handover.option3",
-            HandoverNotes.PromptKey, HandoverNotes.DoneKey, HandoverNotes.HeadingKey
+            HandoverNotes.PromptKey, HandoverNotes.DoneKey, HandoverNotes.HeadingKey,
+            // mistake explanations
+            MistakeExplanations.RuleFormatKey, MistakeExplanations.NoRuleFormatKey, MistakeExplanations.ListHeadingKey,
+            "ui.shouldSell", "ui.shouldRefuse", "ui.shouldSpecial"
         };
         private static readonly Regex HexColor = new Regex("^#[0-9A-Fa-f]{6}$");
         private const int AyranCutoffMinute = 240; // 03:00
         private const int CatMistakeFromMinute = 240; // 03:00
         private const string GevrekRuleId = "r8_gevrek";
         private const int MaxHandoverNoteLength = 110;
+        private const int MaxSameActionInARow = 2;
+        private const int MaxExplanationLength = 72; // one line of the dialogue box at full font size
 
         private GameData data;
         private CustomerData[] customers;
@@ -343,16 +348,53 @@ namespace NightShift.Tests
         // ---- design invariants from the brief ----
 
         [Test]
-        public void Design_FirstThreeCustomersAreOrdinaryHumansToSellTo()
+        public void Design_FirstTwoCustomersAreOrdinaryHumansToSellTo()
         {
-            Assert.That(customers.Length, Is.GreaterThanOrEqualTo(3));
-            for (int i = 0; i < 3; i++)
+            Assert.That(customers.Length, Is.GreaterThanOrEqualTo(2));
+            for (int i = 0; i < 2; i++)
             {
                 CustomerData c = customers[i];
                 bool ordinary = !c.isOther && !c.staresBack && c.appearance != null && c.appearance.kind == "human"
                     && (c.shiftAnomalies == null || c.shiftAnomalies.Length == 0);
                 Check(ordinary, c.id + ": customer " + (i + 1) + " is not an ordinary human");
                 Check(c.correctAction == "sell", c.id + ": customer " + (i + 1) + " should be a plain sale, is '" + c.correctAction + "'");
+            }
+            AssertNoProblems();
+        }
+
+        [Test]
+        public void Design_TheSameCorrectActionComesAtMostTwiceInARow()
+        {
+            int run = 0;
+            for (int i = 0; i < customers.Length; i++)
+            {
+                run = (i > 0 && customers[i].correctAction == customers[i - 1].correctAction) ? run + 1 : 1;
+                Check(run <= MaxSameActionInARow, customers[i].id + ": '" + customers[i].correctAction + "' is the correct action "
+                    + run + " times in a row (at most " + MaxSameActionInARow + ")");
+            }
+            AssertNoProblems();
+        }
+
+        [Test]
+        public void Design_TheRealBekciComesBeforeTheFakeOne()
+        {
+            int real = Array.FindIndex(customers, c => c.ruleId == "r3_bekci" && c.correctAction == "sell");
+            int fake = Array.FindIndex(customers, c => c.ruleId == "r3_bekci" && c.correctAction == "refuse");
+            Assert.That(real, Is.GreaterThanOrEqualTo(0), "no real bekçi");
+            Assert.That(fake, Is.GreaterThan(real), "the fake bekçi must come after the real one (the cat stays calm for both)");
+        }
+
+        [Test]
+        public void Strings_EveryCustomerExplainsAMistake_InOneShortLine()
+        {
+            foreach (CustomerData c in customers)
+            {
+                Check(data.Has(MistakeExplanations.ReasonKey(c)), c.id + ": no " + MistakeExplanations.ReasonKey(c));
+                Check(string.IsNullOrEmpty(c.ruleId) || MistakeExplanations.RuleNumber(data, c.ruleId) > 0,
+                    c.id + ": ruleId '" + c.ruleId + "' is not in the notebook");
+                string line = MistakeExplanations.FeedbackLine(data, c);
+                Check(line.Length <= MaxExplanationLength, c.id + ": explanation is " + line.Length + " characters (max "
+                    + MaxExplanationLength + "): " + line);
             }
             AssertNoProblems();
         }

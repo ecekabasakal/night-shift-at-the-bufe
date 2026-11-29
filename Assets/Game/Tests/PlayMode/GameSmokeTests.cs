@@ -95,6 +95,7 @@ namespace NightShift.PlayModeTests
 
             // A good ending first asks for a handover note; Play again only comes after one is chosen.
             AssertEndingIsShown(EndingId.Morning);
+            Assert.That(IsShown("EndingScreen/MistakeList"), Is.False, "no mistake list on a good ending");
             AssertHandoverChoiceIsShown();
             Assert.That(noteStore.Load(), Is.EqualTo(""), "nothing is saved before a note is chosen");
             yield return Screenshot("5-ending");
@@ -141,6 +142,7 @@ namespace NightShift.PlayModeTests
         {
             int maxMistakes = data.Balance.maxMistakes;
             int mistakes = 0;
+            System.Collections.Generic.List<string> mistakeLines = new System.Collections.Generic.List<string>();
 
             yield return Click(StartButton);
             yield return Click(NoteContinueButton);
@@ -157,7 +159,11 @@ namespace NightShift.PlayModeTests
                 yield return Click(ButtonFor(action));
 
                 if (wrong) mistakes++;
-                Assert.That(TextOf("DialogueBox/Body"), Is.EqualTo(data.Get(wrong ? customer.wrongResultKey : customer.correctResultKey)), customer.id);
+                if (wrong) mistakeLines.Add(MistakeExplanations.ListLine(data, customer));
+                string expectedBody = wrong
+                    ? data.Get(customer.wrongResultKey) + "\n" + MistakeExplanations.FeedbackLine(data, customer)
+                    : data.Get(customer.correctResultKey);
+                Assert.That(TextOf("DialogueBox/Body"), Is.EqualTo(expectedBody), customer.id + ": feedback line and, after a mistake, which rule was broken");
                 Assert.That(RedMistakeMarks(), Is.EqualTo(mistakes), customer.id + ": red mistake marks in the HUD");
 
                 yield return Click(FeedbackContinueButton);
@@ -166,6 +172,9 @@ namespace NightShift.PlayModeTests
             Assert.That(mistakes, Is.EqualTo(maxMistakes), "The data should allow enough ordinary mistakes to get fired");
             AssertEndingIsShown(EndingId.Fired);
             AssertNoHandoverIsShown();
+            Assert.That(TextOf("EndingScreen/MistakeList"),
+                Is.EqualTo(data.Get(MistakeExplanations.ListHeadingKey) + "\n" + string.Join("\n", mistakeLines.ToArray())),
+                "the fired ending lists the night's mistakes, one line each");
             Assert.That(noteStore.Load(), Is.EqualTo(""), "a lost night leaves no note");
 
             yield return WaitForEndingConfirmDelay();

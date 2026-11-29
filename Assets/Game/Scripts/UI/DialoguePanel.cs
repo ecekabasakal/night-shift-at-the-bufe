@@ -48,9 +48,10 @@ namespace NightShift
         }
 
         // The feedback line takes the place of the customer's lines; the name stays.
-        public void ShowFeedback(string feedback, bool correct)
+        // After a mistake the rule explanation follows on its own line.
+        public void ShowFeedback(string feedback, bool correct, string explanation)
         {
-            bodyText.text = feedback;
+            bodyText.text = string.IsNullOrEmpty(explanation) ? feedback : feedback + "\n" + explanation;
             bodyText.color = correct ? UITheme.Accent : UITheme.Danger;
         }
 

@@ -101,19 +101,19 @@ namespace NightShift
             SwitchTo(UIScreenId.Customer);
         }
 
-        public void ShowFeedback(string feedbackKey, bool correct)
+        public void ShowFeedback(string feedbackKey, bool correct, string explanation)
         {
-            dialogue.ShowFeedback(data.Get(feedbackKey), correct);
+            dialogue.ShowFeedback(data.Get(feedbackKey), correct, explanation);
             actions.ShowContinue();
             SwitchTo(UIScreenId.Feedback);
         }
 
-        public void ShowEnding(EndingId endingId)
+        public void ShowEnding(EndingId endingId, string[] mistakeLines)
         {
             ending.SetEnding(endingId,
                 data.Get(DataParsing.EndingTitleKey(endingId)),
                 data.Get(DataParsing.EndingBodyKey(endingId)));
-            ending.ShowPlain();
+            ending.ShowPlain(mistakeLines);
             SwitchTo(UIScreenId.Ending);
         }
 

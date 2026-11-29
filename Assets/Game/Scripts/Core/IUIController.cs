@@ -46,10 +46,14 @@ namespace NightShift
 
         // Replaces the action buttons with the feedback line and a Continue button.
         // The customer's name stays; "correct" may be used to colour the line.
-        void ShowFeedback(string feedbackKey, bool correct);
+        // After a wrong decision, explanation is the line saying which rule was broken
+        // (MistakeExplanations.FeedbackLine), shown under the feedback line; "" after a correct one.
+        void ShowFeedback(string feedbackKey, bool correct, string explanation);
 
         // Ending screen: ending.<id>.title, ending.<id>.body and the Play again button. HUD hidden.
-        void ShowEnding(EndingId ending);
+        // mistakeLines: one line per mistake of the night (MistakeExplanations.ListLine), listed under
+        // the heading ui.mistakesHeading; empty = no list.
+        void ShowEnding(EndingId ending, string[] mistakeLines);
 
         // v2: ending screen for a good ending (Morning / Changed): title and body as in ShowEnding, plus the
         // prompt ui.handoverPrompt and three note buttons showing the texts of HandoverNotes.OptionKey(0..2).

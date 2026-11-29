@@ -96,7 +96,7 @@ namespace NightShift.PlayModeTests
         [UnityTest]
         public IEnumerator EveryScreen_StaysInsideTheScreen_AtCommonResolutions()
         {
-            CustomerData bekci = data.Customers[3]; // has the third (special) button
+            CustomerData bekci = System.Array.Find(data.Customers, c => c.id == "c04_bekci"); // has the third (special) button
             Assert.That(bekci.specialActionKey, Is.Not.Empty);
             ui.SetMistakes(2, 3);
             ui.SetPreviousNote(data.Get(HandoverNotes.OptionKey(0)));
@@ -118,12 +118,12 @@ namespace NightShift.PlayModeTests
             GameObject.Find("Notebook/Paper/CloseButton").GetComponent<Button>().onClick.Invoke();
             ui.SetShiftView(false);
 
-            ui.ShowFeedback(bekci.wrongResultKey, false);
+            ui.ShowFeedback(bekci.wrongResultKey, false, MistakeExplanations.FeedbackLine(data, bekci));
             yield return CheckScreen("feedback");
 
-            ui.ShowEnding(EndingId.Seen);
+            ui.ShowEnding(EndingId.Seen, ThreeMistakeLines());
             yield return CheckScreen("ending seen");
-            ui.ShowEnding(EndingId.Fired);
+            ui.ShowEnding(EndingId.Fired, ThreeMistakeLines());
             yield return CheckScreen("ending fired");
             ui.ShowEndingWithHandover(EndingId.Changed);
             yield return CheckScreen("ending changed, handover choice");
@@ -131,6 +131,55 @@ namespace NightShift.PlayModeTests
             yield return CheckScreen("ending morning, handover choice");
             ui.ShowHandoverDone();
             yield return CheckScreen("ending morning, handover done");
+        }
+
+        // After every possible mistake the dialogue box shows the customer's feedback line plus the rule line;
+        // the lost ending lists up to three mistakes. Unity's own text layout must fit all of it in the box.
+        [UnityTest]
+        public IEnumerator MistakeTexts_FitTheirBoxes()
+        {
+            foreach (CustomerData c in data.Customers)
+            {
+                ui.ShowCustomer(c);
+                ui.ShowFeedback(c.wrongResultKey, false, MistakeExplanations.FeedbackLine(data, c));
+                yield return null;
+                AssertFits(GameObject.Find("DialogueBox/Body").GetComponent<Text>(), c.id + ": feedback + explanation");
+            }
+
+            ui.ShowEnding(EndingId.Fired, ThreeMistakeLines());
+            yield return null;
+            AssertFits(GameObject.Find("EndingScreen/MistakeList").GetComponent<Text>(), "ending mistake list");
+            AssertFits(GameObject.Find("EndingScreen/Body").GetComponent<Text>(), "ending body above the list");
+        }
+
+        // Lays the text out with truncation instead of overflow: nothing may be cut off.
+        private static void AssertFits(Text text, string what)
+        {
+            Vector2 size = text.rectTransform.rect.size;
+            TextGenerationSettings settings = text.GetGenerationSettings(size);
+            settings.verticalOverflow = VerticalWrapMode.Truncate;
+            settings.horizontalOverflow = HorizontalWrapMode.Wrap;
+            TextGenerator truncated = new TextGenerator();
+            truncated.Populate(text.text, settings);
+
+            // The same font size with best fit off and overflow allowed lays out every character (best fit ignores overflow).
+            settings.resizeTextForBestFit = false;
+            settings.fontSize = truncated.fontSizeUsedForBestFit;
+            settings.verticalOverflow = VerticalWrapMode.Overflow;
+            TextGenerator full = new TextGenerator();
+            full.Populate(text.text, settings);
+
+            Assert.That(truncated.characterCountVisible, Is.EqualTo(full.characterCountVisible),
+                what + ": text is cut off in a " + size + " box: '" + text.text + "'");
+        }
+
+        // The longest three list lines: the most a lost ending can show (fired at the third mistake).
+        private string[] ThreeMistakeLines()
+        {
+            List<string> lines = new List<string>();
+            foreach (CustomerData c in data.Customers) lines.Add(MistakeExplanations.ListLine(data, c));
+            lines.Sort((a, b) => b.Length.CompareTo(a.Length));
+            return lines.GetRange(0, 3).ToArray();
         }
 
         // Every visible UI element of the current screen, mapped to each resolution, must be on screen;

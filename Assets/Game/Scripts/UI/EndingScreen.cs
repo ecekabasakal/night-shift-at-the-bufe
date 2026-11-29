@@ -10,6 +10,8 @@ namespace NightShift
     {
         // Plain layout (bad endings): panel y 0..244.
         private const float PlainHeight = 244f;
+        // Plain layout with the list of the night's mistakes (at most 3 lines + heading): panel y 0..300.
+        private const float MistakesHeight = 300f;
         // Handover layout (good endings): panel y 0..270, the lower half of the screen.
         private const float HandoverHeight = 270f;
 
@@ -22,6 +24,8 @@ namespace NightShift
         private readonly GameObject handoverPrompt;
         private readonly GameObject[] noteButtons = new GameObject[HandoverNotes.OptionCount];
         private readonly GameObject handoverDone;
+        private readonly Text mistakeList;
+        private readonly string mistakesHeading;
 
         public EndingScreen(Transform parent, GameData data, Action onPlayAgain, Action<int> onNoteChosen)
         {
@@ -56,7 +60,12 @@ namespace NightShift
             handoverDone = UIBuilder.CreateText(t, "HandoverDone", 60f, 76f, 840f, 24f, data.Get(HandoverNotes.DoneKey), 16,
                 UITheme.Accent, TextAnchor.MiddleCenter).gameObject;
 
-            ShowPlain();
+            // Lost endings: the night's mistakes, one line each, between the body and Play again.
+            mistakesHeading = data.Get(MistakeExplanations.ListHeadingKey);
+            mistakeList = UIBuilder.CreateText(t, "MistakeList", 120f, 66f, 720f, 82f, "", 15, UITheme.Danger, TextAnchor.UpperLeft);
+            UIBuilder.UseBestFit(mistakeList, 10, 15);
+
+            ShowPlain(null);
         }
 
         public void SetVisible(bool visible)
@@ -71,13 +80,26 @@ namespace NightShift
             bodyText.text = body;
         }
 
-        // Bad ending: title, body and Play again only.
-        public void ShowPlain()
+        // Bad ending: title, body and Play again; with mistakes, the panel is taller and lists them above Play again.
+        public void ShowPlain(string[] mistakeLines)
         {
-            SetPanelHeight(PlainHeight);
-            UIBuilder.SetRect(titleText.rectTransform, 60f, 186f, 840f, 46f);
-            UIBuilder.SetRect(bodyText.rectTransform, 120f, 72f, 720f, 108f);
+            bool hasMistakes = mistakeLines != null && mistakeLines.Length > 0;
+            if (hasMistakes)
+            {
+                SetPanelHeight(MistakesHeight);
+                UIBuilder.SetRect(titleText.rectTransform, 60f, 244f, 840f, 44f);
+                UIBuilder.SetRect(bodyText.rectTransform, 120f, 152f, 720f, 88f);
+                mistakeList.text = mistakesHeading + "\n" + string.Join("\n", mistakeLines);
+            }
+            else
+            {
+                SetPanelHeight(PlainHeight);
+                UIBuilder.SetRect(titleText.rectTransform, 60f, 186f, 840f, 46f);
+                UIBuilder.SetRect(bodyText.rectTransform, 120f, 72f, 720f, 108f);
+                mistakeList.text = "";
+            }
             SetParts(false, false, true);
+            mistakeList.gameObject.SetActive(hasMistakes);
         }
 
         // Good ending, step 1: the prompt and the three notes; no Play again yet.
@@ -97,6 +119,7 @@ namespace NightShift
         // Title and body move up to make room for the notes underneath.
         private void UseHandoverLayout()
         {
+            mistakeList.gameObject.SetActive(false);
             SetPanelHeight(HandoverHeight);
             UIBuilder.SetRect(titleText.rectTransform, 60f, 220f, 840f, 42f);
             UIBuilder.SetRect(bodyText.rectTransform, 80f, 132f, 800f, 84f);
