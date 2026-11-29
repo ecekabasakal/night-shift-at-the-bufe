@@ -328,6 +328,8 @@ namespace NightShift
         }
 
         // Creates the canvas and returns a 960 x 540 rectangle in its centre that all screens are built in.
+        // Expand keeps that rectangle inside the screen at any aspect ratio (scale = GameLayout.FitScale);
+        // black bars cover the rest of the screen, where the letterboxed camera draws nothing.
         private Transform CreateCanvas()
         {
             GameObject canvasObject = new GameObject("Canvas");
@@ -341,8 +343,7 @@ namespace NightShift
             CanvasScaler scaler = canvasObject.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(GameLayout.LogicalWidth, GameLayout.LogicalHeight);
-            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            scaler.matchWidthOrHeight = 0.5f;
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
 
             canvasObject.AddComponent<GraphicRaycaster>();
 
@@ -351,7 +352,25 @@ namespace NightShift
             root.anchorMax = new Vector2(0.5f, 0.5f);
             root.pivot = new Vector2(0.5f, 0.5f);
             root.anchoredPosition = Vector2.zero;
+            CreateLetterboxBars(root);
             return root;
+        }
+
+        // Four black bars around the 960 x 540 root, large enough to reach any screen edge.
+        private static void CreateLetterboxBars(Transform root)
+        {
+            const float far = 10000f;
+            float w = GameLayout.LogicalWidth;
+            float h = GameLayout.LogicalHeight;
+            CreateBar(root, "LetterboxLeft", -far, -far, far, h + 2f * far);
+            CreateBar(root, "LetterboxRight", w, -far, far, h + 2f * far);
+            CreateBar(root, "LetterboxBottom", 0f, -far, w, far);
+            CreateBar(root, "LetterboxTop", 0f, h, w, far);
+        }
+
+        private static void CreateBar(Transform root, string name, float x, float y, float width, float height)
+        {
+            UIBuilder.CreateImage(root, name, x, y, width, height, Color.black).raycastTarget = false;
         }
     }
 }

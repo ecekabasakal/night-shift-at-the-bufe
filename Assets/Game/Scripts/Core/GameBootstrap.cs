@@ -21,6 +21,9 @@ namespace NightShift
         private IKioskView kiosk;
         private IAudioController audioController;
         private IUIController ui;
+        private Camera worldCamera;
+        private int fittedScreenWidth;
+        private int fittedScreenHeight;
         private INoteStore noteStore;
 
         // Intro has two screens: the title (false) and the previous worker's note (true).
@@ -85,6 +88,8 @@ namespace NightShift
         {
             float deltaSeconds = Mathf.Min(Time.deltaTime, MaxDeltaSeconds);
 
+            FitCameraToScreen();
+
             ui.Tick(deltaSeconds);
 
             if (state.Phase == GamePhase.Serving)
@@ -109,16 +114,27 @@ namespace NightShift
             cameraObject.tag = "MainCamera";
             cameraObject.transform.position = new Vector3(0f, 0f, -10f);
 
-            Camera worldCamera = cameraObject.AddComponent<Camera>();
+            worldCamera = cameraObject.AddComponent<Camera>();
             worldCamera.orthographic = true;
             worldCamera.orthographicSize = GameLayout.CameraOrthographicSize;
             worldCamera.clearFlags = CameraClearFlags.SolidColor;
             worldCamera.backgroundColor = Color.black;
             worldCamera.nearClipPlane = 0.1f;
             worldCamera.farClipPlane = 100f;
+            FitCameraToScreen();
 
             // The one AudioListener of the game.
             cameraObject.AddComponent<AudioListener>();
+        }
+
+        // The world is drawn only in the fitted 16:9 game area, the same area the UI root fills (GameLayout.FitScale).
+        // Re-fitted whenever the screen size changes (window resize, browser full screen).
+        private void FitCameraToScreen()
+        {
+            if (Screen.width == fittedScreenWidth && Screen.height == fittedScreenHeight) return;
+            fittedScreenWidth = Screen.width;
+            fittedScreenHeight = Screen.height;
+            worldCamera.rect = GameLayout.LetterboxViewport(fittedScreenWidth, fittedScreenHeight);
         }
 
         // ---------- Flow ----------

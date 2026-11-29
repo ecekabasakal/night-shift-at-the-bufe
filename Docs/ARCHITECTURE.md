@@ -83,7 +83,7 @@ UI → Bootstrap events (`IUIController`): `StartClicked`, `ContinueClicked` (in
 - Logical screen **960 × 540**, origin bottom-left. World: **100 logical px = 1 unit**, orthographic camera at (0,0,−10), **size 2.7** → visible world 9.6 × 5.4 units centred on (0,0). `GameLayout.LogicalToWorld(x, y)` converts.
 - Pixel art: **1 art pixel = 4 logical px → world sprites use `pixelsPerUnit = 25`**, `FilterMode.Point`. Background / vignette / ending picture: 240 × 135 art px, pivot centre, at world (0,0). Customer: 64 × 80 art px canvas (256 × 320 logical), pivot bottom-centre, shadow drawn inside the canvas, feet at logical **(480, 168)** → top at y 488.
 - Sorting orders: background 0, customer 10, Shift tint 30, vignette 40, ending picture 50. The UI canvas (Screen Space – Overlay) is always on top.
-- UI canvas: `CanvasScaler` Scale With Screen Size, reference 960 × 540, match 0.5. Font: `Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf")`.
+- UI canvas: `CanvasScaler` Scale With Screen Size, reference 960 × 540, **Expand**. On any other aspect ratio the 960 × 540 game area is fitted and centred (`GameLayout.FitScale`): the camera viewport is letterboxed to the same area (`GameLayout.LetterboxViewport`, re-fitted by Bootstrap when the screen size changes) and the UI covers the rest with black bars. Font: `Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf")`.
 
 | Region (logical px) | Used by |
 |---|---|

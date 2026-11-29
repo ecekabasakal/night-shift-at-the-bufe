@@ -7,7 +7,9 @@ namespace NightShift
     // The game is designed on a 960 x 540 "logical pixel" screen, origin bottom-left.
     //  - World: 100 logical pixels = 1 world unit, camera centred on (0,0), so the world is 9.6 x 5.4 units.
     //  - Pixel art: 1 art pixel = 4 logical pixels, so world sprites use pixelsPerUnit = 25.
-    //  - UI: Canvas (Screen Space - Overlay) + CanvasScaler "Scale With Screen Size", reference 960 x 540.
+    //  - UI: Canvas (Screen Space - Overlay) + CanvasScaler "Scale With Screen Size", reference 960 x 540, Expand.
+    //  - Any other screen shape: the 960 x 540 game area is scaled to fit and centred (FitScale, LetterboxViewport);
+    //    the camera draws only there and the UI covers the rest with black bars.
     public static class GameLayout
     {
         public const int LogicalWidth = 960;
@@ -41,6 +43,22 @@ namespace NightShift
         public const int SortShiftTint = 30;
         public const int SortVignette = 40;
         public const int SortEnding = 50;
+
+        // Screen pixels per logical pixel when the 960 x 540 game area is fitted inside the screen
+        // (the same scale the CanvasScaler uses in Expand mode).
+        public static float FitScale(float screenWidth, float screenHeight)
+        {
+            return Mathf.Min(screenWidth / LogicalWidth, screenHeight / LogicalHeight);
+        }
+
+        // The fitted, centred game area as a normalised camera viewport (Camera.rect).
+        public static Rect LetterboxViewport(float screenWidth, float screenHeight)
+        {
+            float scale = FitScale(screenWidth, screenHeight);
+            float width = LogicalWidth * scale / screenWidth;
+            float height = LogicalHeight * scale / screenHeight;
+            return new Rect((1f - width) * 0.5f, (1f - height) * 0.5f, width, height);
+        }
 
         // Logical pixel position (origin bottom-left) -> world position (z = 0).
         public static Vector3 LogicalToWorld(float x, float y)
