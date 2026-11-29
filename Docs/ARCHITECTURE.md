@@ -145,7 +145,7 @@ Flow (Bootstrap owns it):
 - `CustomerArrived` handler: `ShowCustomer(c)`, then `PlayCatAlarm()` if `c.catReacts`. `HideCustomer`, `ShowEnding`, `ResetView` stop the alarm.
 
 **Audio** (`AudioController : IAudioController`)
-- `public void PlayCatHiss()` — a short procedural hiss (filtered noise), quieter than the bell; silent before `BeginAfterUserGesture` like every other sound.
+- `public void PlayCatHiss()` — a short procedural hiss (filtered noise), about as loud as the other one-shots so the bell does not mask it; silent before `BeginAfterUserGesture` like every other sound.
 - `CustomerArrived` handler: timing as in 8.2; pending hiss cancelled on `CustomerLeft`, `EndingReached`, `RestartRequested`.
 
 **QA**

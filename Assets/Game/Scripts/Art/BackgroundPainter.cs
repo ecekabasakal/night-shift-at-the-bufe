@@ -285,6 +285,7 @@ namespace NightShift
                 int py = Mathf.RoundToInt(ground + 5 + 7.6f * Mathf.Sin(angle));
                 canvas.SetPixel(px, py, px > x + 2 ? rim : fur);
             }
+            canvas.Outline(Palette.Sodium);                               // lamp-lit edge, so the puffed shape reads on the dark glass
             canvas.FillRect(0, 0, Width, ground, Palette.Clear);         // nothing below the pane
 
             canvas.Line(x + 6, ground + 2, x + 6, ground + 7, rim);

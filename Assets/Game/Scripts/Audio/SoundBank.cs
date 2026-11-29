@@ -105,11 +105,11 @@ namespace NightShift
             return Finish(samples, rate, 0.003, 0.01);
         }
 
-        // Street cat: half a second of airy noise with the low end removed, quick to start and fading out.
+        // Street cat: under a second of airy noise with the low end removed, quick to start and fading out.
         public static float[] CatHiss()
         {
             int rate = Synth.OneShotRate;
-            const double lengthSeconds = 0.5;
+            const double lengthSeconds = 0.8;
             const double lowCutHz = 2500.0;
             const double highCutHz = 9000.0;
             System.Random rng = new System.Random(53);
@@ -125,7 +125,7 @@ namespace NightShift
                 double noise = rng.NextDouble() * 2.0 - 1.0;
                 below += lowCut * (noise - below);
                 smooth += highCut * (noise - below - smooth);
-                double envelope = Math.Min(1.0, t / 0.04) * Math.Exp(-t / 0.22);
+                double envelope = Math.Min(1.0, t / 0.04) * Math.Exp(-t / 0.35);
                 samples[i] = (float)(envelope * smooth);
             }
 

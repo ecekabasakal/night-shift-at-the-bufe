@@ -11,7 +11,7 @@ namespace NightShift
         private const float DroneVolume = 0.3f;
         private const float DoorBellVolume = 0.45f;
         private const float WhistleVolume = 0.35f;
-        private const float CatHissVolume = 0.3f;
+        private const float CatHissVolume = 0.6f; // noise sounds quieter than tones at the same peak, and the bell rings over it
         private const float CashRegisterVolume = 0.5f;
         private const float RefuseVolume = 0.4f;
         private const float ErrorVolume = 0.45f;
